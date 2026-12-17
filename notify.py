@@ -28,7 +28,9 @@ root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
 videos = []
 for e in root.findall("a:entry", NS):
     vid = e.find("yt:videoId", NS).text
-    videos.append((vid, e.find("a:title", NS).text or "", e.find("a:published", NS).text))
+    link = e.find("a:link", NS)
+    url = link.get("href") if link is not None else f"https://www.youtube.com/watch?v={vid}"
+    videos.append((vid, e.find("a:title", NS).text or "", e.find("a:published", NS).text, url))
 videos.sort(key=lambda v: v[2])                     # oldest first
 
 first_run = not os.path.exists(STATE)
@@ -38,8 +40,7 @@ new = [v for v in videos if v[0] not in seen]
 if first_run:
     print(f"First run: remembering {len(new)} existing videos without posting.")
 else:
-    for vid, title, _ in new:
-        url = f"https://www.youtube.com/watch?v={vid}"
+    for vid, title, _, url in new:
         send(f"🎬 ဗီဒီယိုအသစ် တင်ပြီးပါပြီ!\n<b>{esc(title)}</b>\n▶️ {url}")
         print("Posted:", title)
 
