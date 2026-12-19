@@ -41,7 +41,11 @@ if first_run:
     print(f"First run: remembering {len(new)} existing videos without posting.")
 else:
     for vid, title, _, url in new:
-        send(f"🎬 ဗီဒီယိုအသစ် တင်ပြီးပါပြီ!\n<b>{esc(title)}</b>\n▶️ {url}")
+        if "/shorts/" in url:
+            head = "🎬 Short အသစ်! ကြည့်ပြီး ခန့်မှန်းကြည့်ပါနော် 🤔"
+        else:
+            head = "📺 ဗီဒီယိုအသစ် တင်ပြီးပါပြီ!"
+        send(f"{head}\n▶️ {url}")
         print("Posted:", title)
 
 seen |= {v[0] for v in new}
