@@ -24,7 +24,16 @@ def send(text):
         sys.exit(f"Telegram error: {res}")
 
 req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0"})
-root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+import time
+for attempt in range(6):                              # YouTube feed sometimes returns 503: wait and retry
+    try:
+        root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+        break
+    except Exception as err:
+        print(f"Feed error (try {attempt + 1}/6): {err}")
+        if attempt == 5:
+            raise
+        time.sleep(60)
 videos = []
 for e in root.findall("a:entry", NS):
     vid = e.find("yt:videoId", NS).text
