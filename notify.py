@@ -53,7 +53,10 @@ else:
         if "/shorts/" in url:
             head = "🎬 Short အသစ်! ကြည့်ပြီး ခန့်မှန်းကြည့်ပါနော် 🤔"
         else:
-            head = "📺 ဗီဒီယိုအသစ် တင်ပြီးပါပြီ!"
+            # Telegram makes no preview card for youtube.com/watch links right now,
+            # but it does for /shorts/<id> (YouTube opens it as a normal video).
+            head = f"📺 ဗီဒီယိုအသစ် တင်ပြီးပါပြီ!\n<b>{esc(title)}</b>"
+            url = f"https://www.youtube.com/shorts/{vid}"
         send(f"{head}\n▶️ {url}")
         print("Posted:", title)
 
